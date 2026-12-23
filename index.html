@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f7f6f2">
+  <meta name="description" content="劉彩潔的個人介紹頁，分享烹飪料理、攝影與音樂。">
+  <title>劉彩潔｜個人介紹</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f7f6f2;
+      --ink: #252720;
+      --muted: #77796f;
+      --line: #deded5;
+      --accent: #8b9278;
+      --serif: "Iowan Old Style", "Noto Serif TC", "Songti TC", serif;
+      --sans: "Inter", "Noto Sans TC", "PingFang TC", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    .wrap { width: min(1080px, calc(100% - 48px)); margin: 0 auto; }
+    header {
+      height: 82px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand { font-family: var(--serif); font-size: 20px; letter-spacing: .12em; }
+    nav { display: flex; gap: 30px; color: var(--muted); font-size: 13px; }
+    nav a:hover { color: var(--ink); }
+    .hero {
+      min-height: 590px;
+      display: grid;
+      grid-template-columns: 1.05fr .95fr;
+      align-items: center;
+      gap: 64px;
+      padding: 76px 0 88px;
+    }
+    .eyebrow {
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .24em;
+      text-transform: uppercase;
+    }
+    h1 {
+      margin: 22px 0 18px;
+      font-family: var(--serif);
+      font-size: clamp(48px, 7vw, 82px);
+      font-weight: 400;
+      letter-spacing: .08em;
+      line-height: 1.2;
+    }
+    .intro {
+      max-width: 410px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 2.1;
+      letter-spacing: .04em;
+    }
+    .hero-note {
+      margin-top: 42px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: .16em;
+    }
+    .hero-note::before { content: ""; width: 38px; height: 1px; background: var(--accent); }
+    .visual {
+      position: relative;
+      min-height: 390px;
+      background: #e8e7df;
+      overflow: hidden;
+    }
+    .visual::before, .visual::after {
+      content: "";
+      position: absolute;
+      border: 1px solid rgba(80, 83, 69, .22);
+      border-radius: 50%;
+    }
+    .visual::before { width: 310px; height: 310px; top: 40px; left: 50%; transform: translateX(-50%); }
+    .visual::after { width: 230px; height: 230px; top: 80px; left: 50%; transform: translateX(-50%); }
+    .visual-inner {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      color: #777b68;
+    }
+    .visual-inner span { display: block; font-family: var(--serif); font-size: 76px; font-style: italic; }
+    .visual-inner small { font-size: 10px; letter-spacing: .3em; }
+    section { padding: 82px 0; border-top: 1px solid var(--line); }
+    .section-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 42px; }
+    h2 { margin: 0; font-family: var(--serif); font-size: 34px; font-weight: 400; letter-spacing: .08em; }
+    .section-en { color: var(--muted); font-size: 10px; letter-spacing: .2em; }
+    .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .card { padding: 28px 26px 30px; border: 1px solid var(--line); min-height: 205px; transition: background .25s, transform .25s; }
+    .card:hover { background: #efeee8; transform: translateY(-4px); }
+    .number { color: var(--accent); font-family: var(--serif); font-size: 14px; }
+    .card h3 { margin: 30px 0 12px; font-family: var(--serif); font-size: 24px; font-weight: 400; letter-spacing: .08em; }
+    .card p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.9; }
+    .skill {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 40px;
+      align-items: start;
+    }
+    .skill-title { font-family: var(--serif); font-size: 28px; letter-spacing: .08em; }
+    .skill-copy { max-width: 540px; color: var(--muted); font-size: 14px; line-height: 2.2; }
+    .tags { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+    .tag { padding: 9px 15px; border: 1px solid var(--line); color: #66695e; font-size: 12px; letter-spacing: .06em; }
+    footer { padding: 28px 0 34px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; color: var(--muted); font-size: 11px; letter-spacing: .08em; }
+    @media (max-width: 700px) {
+      .wrap { width: min(100% - 36px, 520px); }
+      header { height: 70px; }
+      nav { gap: 16px; font-size: 11px; }
+      .hero { min-height: auto; grid-template-columns: 1fr; gap: 42px; padding: 72px 0; }
+      .visual { min-height: 300px; }
+      section { padding: 64px 0; }
+      .cards { grid-template-columns: 1fr; }
+      .card { min-height: 175px; }
+      .skill { grid-template-columns: 1fr; gap: 18px; }
+      footer { gap: 12px; flex-wrap: wrap; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="#home">劉彩潔</a>
+      <nav aria-label="主要導覽">
+        <a href="#about">關於</a>
+        <a href="#interests">興趣</a>
+        <a href="#skills">專長</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero" id="home" style="border-top:0">
+        <div>
+          <div class="eyebrow">A LITTLE ABOUT ME</div>
+          <h1>劉彩潔</h1>
+          <p class="intro">你好，歡迎來到我的小小個人頁面。<br>我喜歡在料理中探索生活的味道，透過攝影收藏日常，也享受音樂帶來的美好。</p>
+          <div class="hero-note">LIFE · CREATE · ENJOY</div>
+        </div>
+        <div class="visual" role="img" aria-label="以簡約圓形線條構成的抽象個人視覺">
+          <div class="visual-inner">
+            <div><span>hello.</span><small>WELCOME TO MY PAGE</small></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="about">
+        <div class="section-head">
+          <h2>關於我</h2>
+          <span class="section-en">ABOUT</span>
+        </div>
+        <p class="intro">生活不需要太複雜，保持好奇、享受當下，就能在平凡的日子裡發現值得記錄的風景。</p>
+      </section>
+
+      <section id="interests">
+        <div class="section-head">
+          <h2>我的興趣</h2>
+          <span class="section-en">INTERESTS</span>
+        </div>
+        <div class="cards">
+          <article class="card">
+            <span class="number">01 /</span>
+            <h3>烹飪料理</h3>
+            <p>喜歡親手準備料理，享受食材與味道交織出的日常幸福。</p>
+          </article>
+          <article class="card">
+            <span class="number">02 /</span>
+            <h3>攝影</h3>
+            <p>用鏡頭捕捉生活細節，收藏每個值得停留的瞬間。</p>
+          </article>
+          <article class="card">
+            <span class="number">03 /</span>
+            <h3>音樂</h3>
+            <p>在旋律與節奏之中，感受音樂帶來的靈感與陪伴。</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="skills">
+        <div class="section-head">
+          <h2>我的專長</h2>
+          <span class="section-en">WHAT I DO</span>
+        </div>
+        <div class="skill">
+          <div class="skill-title">演奏樂器</div>
+          <div>
+            <p class="skill-copy">音樂是表達情感的一種方式。透過樂器演奏，我享受專注練習的過程，也喜歡讓音符為生活增添色彩。</p>
+            <div class="tags">
+              <span class="tag">樂器演奏</span>
+              <span class="tag">音樂欣賞</span>
+              <span class="tag">節奏與旋律</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>© 2026 劉彩潔</span>
+      <span>MADE WITH CARE · KEEP IT SIMPLE</span>
+    </footer>
+  </div>
+</body>
+</html>
