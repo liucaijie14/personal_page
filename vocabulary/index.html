@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f5f3ee">
+<title>Word Garden｜英文單字練習</title>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<style>
+:root{--ink:#28332f;--muted:#78817b;--paper:#f5f3ee;--card:#fffefa;--green:#557568;--line:#e5e4dc}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif;line-height:1.6}
+main{width:min(900px,calc(100% - 32px));margin:36px auto 70px}
+header{padding:28px 0 24px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:end;gap:16px}
+.eyebrow{font-size:12px;letter-spacing:3px;color:var(--green);font-weight:700}h1{font-family:Georgia,serif;font-weight:500;font-size:clamp(34px,7vw,52px);margin:6px 0 0}header p{color:var(--muted);margin:6px 0 0}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0}button,.filebtn{border:0;border-radius:10px;padding:11px 17px;background:var(--green);color:white;font:inherit;cursor:pointer}button.secondary,.filebtn.secondary{background:#e8ebe5;color:var(--ink)}button:disabled{opacity:.45;cursor:not-allowed}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,4vw,28px);margin:16px 0;box-shadow:0 5px 22px #26352b08}
+h2{font-size:20px;margin:0 0 8px} .muted{color:var(--muted);font-size:14px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input[type=text],input[type=number]{border:1px solid var(--line);background:white;border-radius:9px;padding:11px 12px;font:inherit;min-width:0;flex:1}
+label{font-size:14px;color:var(--muted)}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}.stat{background:#f2f3ed;border-radius:12px;padding:14px}.stat strong{display:block;font-size:25px;font-family:Georgia,serif}.stat span{font-size:12px;color:var(--muted)}
+.word{padding:12px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;align-items:center}.word:last-child{border:0}.word strong{font-size:17px}.word small{display:block;color:var(--muted)}
+.quizword{font:500 clamp(30px,8vw,44px) Georgia,serif;text-align:center;padding:26px 0}.answers{display:grid;grid-template-columns:1fr 1fr;gap:10px}.answers button{background:#edf0e9;color:var(--ink);text-align:left}.answers button:hover{background:#dfe8df}
+.notice{font-size:14px;color:var(--muted);margin-top:12px}.hidden{display:none!important}#scanStatus{white-space:pre-wrap;font-size:14px;color:var(--green);margin-top:12px}
+@media(max-width:520px){header{align-items:start;flex-direction:column}.answers{grid-template-columns:1fr}.stats{gap:6px}.stat{padding:10px}}
+</style>
+</head>
+<body><main>
+<header><div><div class="eyebrow">A LITTLE EVERY DAY</div><h1>Word Garden</h1><p>每天一點點，讓英文慢慢累積。</p></div><div class="muted">VOCABULARY STUDIO</div></header>
+<nav><button data-tab="practice">單字測驗</button><button class="secondary" data-tab="library">我的單字庫</button><button class="secondary" data-tab="scan">照片掃描</button></nav>
+<section id="practice" class="panel">
+<h2>今日練習</h2><p class="muted">從你的單字庫抽題，選出正確的中文意思。</p>
+<div class="stats"><div class="stat"><strong id="total">0</strong><span>單字收藏</span></div><div class="stat"><strong id="done">0</strong><span>本次答題</span></div><div class="stat"><strong id="score">0%</strong><span>答對率</span></div></div>
+<div id="quizArea"><p class="muted">先新增一些單字，就可以開始測驗。</p><button onclick="nextQuestion()">開始測驗</button></div>
+</section>
+<section id="library" class="panel hidden">
+<h2>我的單字庫</h2><p class="muted">新增英文單字與中文意思，資料會保存在這台裝置的瀏覽器中。</p>
+<div class="row"><input id="english" type="text" placeholder="English word"><input id="meaning" type="text" placeholder="中文意思"><button onclick="addWord()">新增</button></div>
+<div id="wordList" style="margin-top:18px"></div>
+</section>
+<section id="scan" class="panel hidden">
+<h2>用照片匯入單字</h2><p class="muted">拍攝課本、講義或從相簿選擇照片。系統會辨識英文文字，再讓你挑選要加入的單字。</p>
+<div class="row"><label class="filebtn" for="photo">拍照／選擇照片</label><input id="photo" type="file" accept="image/*" capture="environment" hidden></div>
+<div id="scanStatus">選擇清晰、光線充足的照片，辨識效果會比較好。</div>
+<div id="scanResults" class="hidden"><h3>辨識結果</h3><p class="muted">勾選單字並填入中文意思，再加入單字庫。</p><div id="candidates"></div><button onclick="importSelected()">加入勾選的單字</button></div>
+<p class="notice">照片辨識在瀏覽器中進行；首次使用需連線載入 OCR 辨識程式。辨識結果可能有誤，請自行檢查。</p>
+</section>
+<p class="notice">提示：單字與測驗紀錄使用瀏覽器本機儲存。清除瀏覽器資料或換裝置可能會遺失。</p>
+</main>
+<script>
+const KEY='word-garden-v1';
+let words=JSON.parse(localStorage.getItem(KEY)||'[]'),asked=0,correct=0,current=null;
+function save(){localStorage.setItem(KEY,JSON.stringify(words));render()}
+function render(){document.getElementById('total').textContent=words.length;document.getElementById('done').textContent=asked;document.getElementById('score').textContent=asked?Math.round(correct/asked*100)+'%':'0%';
+document.getElementById('wordList').innerHTML=words.length?words.map((w,i)=>'<div class="word"><div><strong>'+esc(w.en)+'</strong><small>'+esc(w.zh||'尚未填寫中文意思')+'</small></div><button class="secondary" onclick="removeWord('+i+')">刪除</button></div>').join(''):'<p class="muted">還沒有單字，先新增一個吧。</p>'}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function addWord(){let en=document.getElementById('english').value.trim(),zh=document.getElementById('meaning').value.trim();if(!en)return alert('請輸入英文單字');upsert(en,zh);document.getElementById('english').value='';document.getElementById('meaning').value=''}
+function upsert(en,zh){let old=words.find(w=>w.en.toLowerCase()===en.toLowerCase());if(old){if(zh)old.zh=zh}else words.push({en,zh});save()}
+function removeWord(i){words.splice(i,1);save()}
+function nextQuestion(){let usable=words.filter(w=>w.zh);if(usable.length<2){document.getElementById('quizArea').innerHTML='<p class="muted">至少需要兩個已填寫中文意思的單字，請先到「我的單字庫」新增。</p>';return}
+current=usable[Math.floor(Math.random()*usable.length)];let opts=[current,...usable.filter(w=>w!==current).sort(()=>Math.random()-.5).slice(0,3)].sort(()=>Math.random()-.5);
+document.getElementById('quizArea').innerHTML='<div class="quizword">'+esc(current.en)+'</div><div class="answers">'+opts.map(o=>'<button onclick="answer('+JSON.stringify(o.en).replace(/</g,'\\u003c')+')">'+esc(o.zh)+'</button>').join('')+'</div><p id="feedback" class="notice"></p><button class="secondary" style="margin-top:14px" onclick="nextQuestion()">下一題</button>'}
+function answer(en){if(!current)return;asked++;if(en===current.en)correct++;document.getElementById('feedback').textContent=(en===current.en?'答對了！':'再加油！正確答案是：'+current.zh);document.getElementById('done').textContent=asked;document.getElementById('score').textContent=Math.round(correct/asked*100)+'%';document.querySelectorAll('.answers button').forEach(b=>b.disabled=true)}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));document.getElementById(b.dataset.tab).classList.remove('hidden');document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('secondary',x!==b))});
+document.getElementById('photo').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;document.getElementById('scanStatus').textContent='正在辨識照片，請稍候……';document.getElementById('scanResults').classList.add('hidden');try{const result=await Tesseract.recognize(file,'eng',{logger:m=>{if(m.status)document.getElementById('scanStatus').textContent=m.status+(m.progress?' '+Math.round(m.progress*100)+'%':'')}});const found=[...new Set((result.data.text.match(/[A-Za-z][A-Za-z'-]{1,}/g)||[]).map(x=>x.toLowerCase()))].filter(x=>!words.some(w=>w.en.toLowerCase()===x));if(!found.length){document.getElementById('scanStatus').textContent='沒有找到新的英文單字，請換一張清晰的照片再試一次。';return}document.getElementById('candidates').innerHTML=found.map((w,i)=>'<div class="word"><label style="display:flex;align-items:center;gap:9px;color:var(--ink);flex:1"><input type="checkbox" checked data-word="'+esc(w)+'"><strong>'+esc(w)+'</strong></label><input type="text" placeholder="中文意思（可稍後填）" data-meaning="'+esc(w)+'"></div>').join('');document.getElementById('scanStatus').textContent='辨識完成，共找到 '+found.length+' 個新單字。';document.getElementById('scanResults').classList.remove('hidden')}catch(err){document.getElementById('scanStatus').textContent='辨識失敗：請確認網路連線，並重新選擇照片。'}});
+function importSelected(){let count=0;document.querySelectorAll('#candidates input[type=checkbox]:checked').forEach(c=>{let en=c.dataset.word,zh=document.querySelector('[data-meaning="'+CSS.escape(en)+'"]').value.trim();upsert(en,zh);count++});document.getElementById('scanStatus').textContent='已加入 '+count+' 個單字。';document.getElementById('scanResults').classList.add('hidden');document.getElementById('photo').value=''}
+render();
+</script></body></html>
